@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>For u, Sarah</title>
+<meta name="claude:search" content="A gift page for Sarah. Press the button to see a big message and a bouquet of red roses assemble from tiny stitches, with twinkling stars. A digital flower bouquet on a black background.">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--pink:#fbe4ea;--ink:#2a0713}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Pinyon Script',cursive}
+h1{color:var(--pink);font-weight:400;font-size:clamp(52px,15vw,104px);margin:0;text-align:center;line-height:1.2;text-shadow:0 0 12px #ff5c86,0 0 34px #b30f3f;opacity:0;transform:scale(.7);transition:1.4s}
+canvas{width:min(100vw,56vh);aspect-ratio:3/4;image-rendering:pixelated}
+button{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:34px 'Pinyon Script',cursive;background:var(--pink);color:var(--ink);border:0;border-radius:99px;padding:14px 40px;cursor:pointer;white-space:nowrap}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.open h1{opacity:1;transform:none}
+.open button{display:none}
+</style></head><body>
+<h1>For u, Sarah</h1>
+<canvas id="c" width="540" height="720" role="img" aria-label="A bouquet of red roses"></canvas>
+<button id="b">Open your gift</button>
+<script>
+const W=180,H=240,cv=document.getElementById('c'),g=cv.getContext('2d'),img=g.createImageData(540,720),zb=new Float32Array(W*H),col=new Uint8Array(W*H*3);
+const P=[],R=Math.random,TAU=Math.PI*2;
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,t)));
+function add(p,c,d){const s=.9+R()*.2;P.push({p,c:c.map(v=>Math.min(255,v*s)),f:[(R()-.5)*7,(R()-.5)*8,(R()-.5)*7],d:d+R()*.6})}
+const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function frame(n){const a=norm(cross(n,[.3,.1,1]));return[a,cross(n,a)]}
+function put(o,n,[a,b],ang,r,h,side,c,d){const C=Math.cos(ang),S=Math.sin(ang);
+ add(o.map((v,i)=>v+(a[i]*C+b[i]*S)*r+(b[i]*C-a[i]*S)*side+n[i]*h),c,d)}
+function lily(o,n){const F=frame(n),spin=R()*TAU;
+ for(let k=0;k<6;k++){const A=spin+k*TAU/6,L=k%2?.46:.52,w=k%2?.14:.18;
+  for(let i=0;i<30;i++){const s=i/29;for(let j=-7;j<=7;j++){const u=j/7,e=Math.abs(u);
+   let c=mix([190,25,100],[232,105,165],s*1.5);
+   c=mix(c,[255,232,240],(e-.55)*3);
+   if(e<.12&&s<.7)c=[245,190,170];
+   if(s<.6&&e<.6&&R()<.07)c=[110,10,55];
+   put(o,n,F,A,s*L,.28*Math.sin(s*2.2)-.16*s*s*s+e*.05+(k%2)*.02,u*w*Math.sin(Math.PI*Math.pow(s,.8)*.96+.08),c,1)}}}
+ for(let k=0;k<5;k++){const A=spin+k*1.26+.4;
+  for(let i=0;i<20;i++){const s=i/19;put(o,n,F,A,s*.22,.1+s*.3,0,[220,225,170],1.3)}
+  for(let i=0;i<14;i++)put(o,n,F,A,.22+(R()-.5)*.07,.41,(R()-.5)*.03,[175,75,25],1.4)}}
+function rose(o,n,base){const F=frame(n);
+ for(let k=0;k<6;k++){const count=3+(k>2)*2,r=.04+k*.042;
+  for(let q=0;q<count;q++){const A=q*TAU/count+k*1.1;
+   for(let i=0;i<=8;i++){const s=i/8;for(let j=-12;j<=12;j++){const u=j/12,top=s*(1-.3*u*u);
+    put(o,n,F,A+u*3.5/count,r*(.45+.65*top),.19-k*.035+top*.15,0,mix(mix(base,[75,0,22],.55-s*.6),[255,115,135],(top-.75)*2),.7)}}}}}
+/* paper wrap */
+for(let i=0;i<13000;i++){const a=R()*TAU,t=R(),fold=Math.sin(a*9),r=.17+.98*Math.pow(t,.9)+fold*.025*t,y=-.95+1.55*t+(t>.9?.09*Math.abs(Math.sin(a*5))*(t-.9)*10:0);
+ add([r*Math.sin(a),y,r*Math.cos(a)],t>.96?[255,252,248]:mix([135,125,128],[232,222,218],.5+fold*.35+t*.2),0)}
+for(let i=0;i<3500;i++){const a=R()*TAU,t=R(),r=.17+.3*t+Math.sin(a*11)*.03*t;
+ add([r*Math.sin(a),-1-.5*t,r*Math.cos(a)],mix([140,130,132],[236,228,224],.5+Math.sin(a*11)*.5),0)}
+/* ribbon */
+for(let i=0;i<1800;i++){const a=R()*TAU;add([.2*Math.sin(a),-.98+(R()-.5)*.14,.2*Math.cos(a)],[240,230,232],.5)}
+for(let i=0;i<1600;i++){const s=R(),x=i%2?1:-1,w=(R()-.5)*.09;
+ if(i%4<2){const a=s*TAU;add([x*(.17-.17*Math.cos(a)),-.98+.1*Math.sin(a)+w,.22],[246,238,238],.6)}
+ else add([x*s*.25+w,-.98-s*.45,.23+s*.25],[232,220,224],.6)}
+/* flowers and leaves on a dome */
+const N=23;
+for(let k=0;k<N;k++){const th=Math.acos(1-.86*(k+.5)/N),ph=k*2.39996+.5,n=[Math.sin(th)*Math.sin(ph),Math.cos(th),Math.sin(th)*Math.cos(ph)],o=[n[0]*.95,.45+n[1]*.8,n[2]*.95];
+ const m=norm([n[0],n[1]+.25,n[2]+.35]);
+ const from=P.length;rose(o,m,[[205,18,60],[228,35,78],[180,8,48]][k%3]);for(let i=from;i<P.length;i++)P[i].o=o;
+ for(let i=0;i<500;i++){const s=R(),u=(R()-.5)*Math.sin(Math.PI*s)*.3,a=ph+.45;
+  add([(.45+s*.6)*Math.sin(a)*Math.sin(th+.2)+u*Math.cos(a),.35+Math.cos(th+.2)*(.4+s*.35),(.45+s*.6)*Math.cos(a)*Math.sin(th+.2)-u*Math.sin(a)],mix([25,60,32],[75,115,60],s),.6)}}
+
+let t0=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function plot(x,y,z,c){const X=x|0,Y=y|0;if(X<0||Y<0||X>=W||Y>=H)return;const i=Y*W+X;if(z<=zb[i])return;zb[i]=z;col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2]}
+function draw(now){
+ const T=still?20:(now-t0)/1000,yaw=still?0:Math.sin(T*.45)*.6,cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(.42),st=Math.sin(.42);
+ zb.fill(-99);col.fill(0);
+ const view=(x,y,z,c)=>{const X=x*cy+z*sy,Z=z*cy-x*sy,Y=y*ct-Z*st,D=y*st+Z*ct,s=68*(1+D*.07);plot(90+X*s,130-Y*s,D,c)};
+ for(const q of P){let e=Math.max(0,Math.min(1,(T-q.d*1.8)/2));if(!e)continue;e=1-(1-e)**3;
+  const f=q.f,open=.35+.65*Math.max(0,Math.min(1,(T-3)/3.5)),p=q.o?q.p.map((v,i)=>q.o[i]+(v-q.o[i])*open*1.12):q.p;view(f[0]+(p[0]-f[0])*e,f[1]+(p[1]-f[1])*e,f[2]+(p[2]-f[2])*e,q.c)}
+ /* starlight */
+ for(let i=0;i<150;i++){const x=(i*73.7)%W,y=(i*i*31.3)%H,w=Math.max(0,Math.sin(T*2+i*1.7)),c=[255*w,235*w,240*w];if(w<.2)continue;
+  plot(x,y,i%3?-50:50,c);if(i%7==0&&w>.7)for(let k=1;k<4;k++){const v=c.map(n=>n*(1-k/4));for(const[a,b]of[[k,0],[-k,0],[0,k],[0,-k]])plot(x+a,y+b,50,v)}}
+ const d=img.data;
+ for(let Y=0;Y<720;Y++)for(let X=0;X<540;X++){const i=((Y/3|0)*W+(X/3|0))*3,o=(Y*540+X)*4,k=(X%3==2||Y%3==2)?.66:1;
+  d[o]=col[i]*k;d[o+1]=col[i+1]*k;d[o+2]=col[i+2]*k;d[o+3]=255}
+ g.putImageData(img,0,0);
+ requestAnimationFrame(draw)}
+document.getElementById('b').onclick=()=>{document.body.classList.add('open');t0=performance.now();requestAnimationFrame(draw)};
+</script></body></html>
